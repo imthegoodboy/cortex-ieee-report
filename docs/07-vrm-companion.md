@@ -13,6 +13,8 @@ Misha is Cortex's 3D companion. A VRM avatar describes a humanoid model built on
 
 Body motion and mouth motion can update together. This lets a speaking loop animate posture while mouth weights change at each rendered frame. The expression names `aa`, `ih`, `ou`, `ee`, and `oh` are VRM mouth shapes. They serve as visual cues, with no claim of phoneme recognition accuracy.
 
+The Android companion has a separate native Filament renderer and a poster-frame fallback. Its build packages the base avatar while excluding the desktop motion library. Record the platform and rendering path for every companion capture. The source anchors are `android/app/src/main/java/com/cortex/android/companion/MishaFilamentView.kt` and `android/build.gradle`.
+
 ## What to demonstrate
 
 | Example | Observable evidence |
