@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cortex region status fixture</title>
+</head>
+<body>
+  <main>
+    <h1>Region status</h1>
+    <form>
+      <label for="region">Region</label>
+      <select id="region">
+        <option value="east">East</option>
+        <option value="west">West</option>
+      </select>
+      <button type="submit">Show status</button>
+    </form>
+    <output id="status" aria-live="polite">Choose a region</output>
+  </main>
+  <script>
+    const form = document.querySelector("form");
+    const region = document.querySelector("#region");
+    const status = document.querySelector("#status");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      status.value = region.value === "west" ? "West ready" : "East ready";
+    });
+  </script>
+</body>
+</html>

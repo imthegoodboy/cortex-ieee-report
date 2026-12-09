@@ -1,0 +1,1 @@
+run_id,config_id,task_id,repeat,cold_warm,status,failure_category,progress_ms,first_text_ms,terminal_ms,peak_ram_mib,peak_vram_mib,output_tokens,decode_ms,fps_median,frame_time_p95_ms,mouth_audio_offset_ms,artifact_ref,notes
