@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+.latexmkrc.local
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+paper/main.pdf
