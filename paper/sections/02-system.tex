@@ -1,0 +1,19 @@
+\section{System Architecture}
+The Electron desktop client hosts chat and companion interfaces. Its React renderer submits turns to FastAPI, which assembles context, calls the configured provider, and returns progress over server-sent events \cite{whatwgSSE}. The agent exposes eligible tool schemas and interprets structured requests from the model.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.90\textwidth]{architecture.png}
+  \caption{Hosted Cortex separates the desktop interface, shared backend, and model provider. Eligible device operations pass through the Tool Runner over a sidecar WebSocket.}
+  \label{fig:architecture}
+\end{figure*}
+
+In the hosted topology (Fig.~\ref{fig:architecture}), a device reports capabilities to the backend and receives eligible tool calls over a bidirectional WebSocket \cite{rfc6455}. A locally running backend can execute eligible handlers in its own process. The model provider determines where inference occurs in either backend mode.
+
+\subsection{Tool execution and control}
+Let $s_t$ be the available context and $D_t$ the schemas shown to the model. The model proposes $a_t\sim\pi_\theta(\cdot\mid s_t,D_t)$. An allowed tool request produces an observation $o_t$ and a subsequent context
+\begin{equation}
+s_{t+1} = \operatorname{update}(s_t,a_t,o_t).
+\label{eq:loop}
+\end{equation}
+The registry uses the execution schema, trusted permission state, and device prerequisites to decide whether to dispatch. Execution is bounded by timeouts. Model text, interruption, or a run limit can terminate a turn. An attempted cancellation can arrive after an operation has taken effect, so effect verification belongs in the evaluation.

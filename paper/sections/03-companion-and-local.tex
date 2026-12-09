@@ -1,0 +1,14 @@
+\section{Realtime Voice and the Companion}
+The shared desktop voice path exchanges PCM audio and events with the Cortex backend, which communicates with OpenAI Realtime \cite{openaiRealtime}. A bridge dispatches eligible voice tool requests. The Misha renderer loads a humanoid avatar and uses manifest-selected motion clips under the VRM animation model \cite{vrma}.
+
+Body pose, face expression, and camera state are updated alongside mouth weights. In the analyser path, a normalized level is derived from frequency bytes $x_i$ over $F$ bins:
+\begin{equation}
+r_t = \sqrt{\frac{1}{F}\sum_{i=1}^{F}\left(x_i/255\right)^2}.
+\label{eq:level}
+\end{equation}
+Smoothing and frequency bands drive vowel-like mouth shapes. Playback without analyser input can use a synthetic text-guided cue. The chosen playback path affects how audio-to-mouth alignment should be interpreted.
+
+\section{Local-Model Desktop Edition}
+The project owner reports that a separate desktop edition can connect to a model running on the user's computer. A reference connection uses a local runtime and a compatible chat endpoint. A local connector sends the selected model its input and maps streamed output and supported function calls into the application's event format. Ollama, LM Studio, and llama.cpp expose candidate interfaces, with behavior depending on the runtime, model, and chat template \cite{ollamaCompat,lmstudioCompat,llamaCppServer}. The edition's build and supported protocols require direct verification.
+
+Models with $P$ parameters at an effective weight precision of $b$ bits per parameter use approximately $Pb/8$ bytes for packed weights. Runtime buffers and the key-value cache add to this footprint \cite{kwon2023pagedattention}. Evaluate text, tool calling, image support, and voice independently. The data path for each enabled service determines whether that workload stays on the device.

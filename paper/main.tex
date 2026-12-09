@@ -1,0 +1,34 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{url}
+\graphicspath{{../figures/}{figures/}}
+
+% Support builds from paper/ and hosted editors compiling from the repository root.
+\IfFileExists{sections/01-introduction.tex}
+  {\newcommand{\paperpath}{}}
+  {\newcommand{\paperpath}{paper/}}
+
+\title{Cortex: A Tool-Using Desktop AI Assistant with a Realtime VRM Companion}
+% Replace the draft byline with the actual author list and affiliations for submission.
+\author{\IEEEauthorblockN{Cortex Project Study Draft}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cortex is a desktop assistant that combines language-model inference, structured tool execution, and a realtime voice interface with a three-dimensional companion. A shared backend manages agent turns and streams progress to the client. In hosted mode, eligible device actions are delegated to a Tool Runner on the user's computer. The companion independently animates body motion and speech cues. This study draft describes the architecture, specifies an evaluation protocol for task completion and responsiveness, and documents how to assess the separate desktop edition's connection to user-selected local models.
+\end{abstract}
+
+\begin{IEEEkeywords}
+desktop agents, tool calling, local inference, realtime voice, VRM, software evaluation
+\end{IEEEkeywords}
+
+\input{\paperpath sections/01-introduction}
+\input{\paperpath sections/02-system}
+\input{\paperpath sections/03-companion-and-local}
+\input{\paperpath sections/04-evaluation}
+
+\bibliographystyle{IEEEtran}
+\bibliography{\paperpath references}
+\end{document}

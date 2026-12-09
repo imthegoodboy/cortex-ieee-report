@@ -1,0 +1,7 @@
+\section{Introduction}
+Desktop work can require combining in-app observations, local files, and connected services. A text response alone cannot establish whether a requested action changed the application state. Cortex integrates model-generated tool requests with validated device actions and streams the execution state to the person who requested the task.
+
+This report describes the boundary between agent orchestration and device execution, how voice and the avatar convey interaction state, and how to evaluate different deployment configurations using observable task outcomes. The shared implementation was examined at the revision recorded in the accompanying study repository.
+
+\section{Related Work}
+ReAct studies the use of model reasoning and actions in an iterative loop \cite{yao2023react}. Cortex similarly feeds action observations into later model calls and uses structured tool requests and runtime permission decisions. WebArena and OSWorld provide reproducible environments and execution-based evaluation for web and computer tasks \cite{zhou2024webarena,xie2024osworld}. The proposed Cortex protocol adopts explicit initial conditions and final-state checks for its own fixture tasks.
