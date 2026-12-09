@@ -4,6 +4,8 @@ Misha is Cortex's 3D companion. A VRM avatar describes a humanoid model built on
 
 ## From app state to rendered motion
 
+![Misha body animation and mouth-weight rendering paths](../figures/vrm-companion.svg)
+
 1. The manifest lists selectable motion IDs and their sources, with loop, fade, priority, and mood metadata. The app builds a compact catalog for voice context.
 2. A companion signal can carry state, animation ID, expression, mood, camera preset, and priority. The renderer resolves the ID against the manifest and uses a state-based fallback when needed.
 3. The asset manager loads and caches clips. The animation controller selects and blends actions, respects priority, and can return to idle after a one-shot gesture.

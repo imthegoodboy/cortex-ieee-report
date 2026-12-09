@@ -2,6 +2,8 @@
 
 The desktop application consists of an Electron main process and a React renderer. The renderer owns chat presentation and companion rendering. The FastAPI backend accepts requests, manages runs, and coordinates models and tools. In hosted mode, a separate Tool Runner executes eligible device operations on the user's computer.
 
+![Hosted Cortex component architecture](../figures/architecture.svg)
+
 | Layer | Responsibility |
 | --- | --- |
 | Desktop client | Captures requests, renders streaming responses and actions, and manages desktop process lifecycle through Electron. |

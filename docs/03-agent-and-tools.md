@@ -2,6 +2,8 @@
 
 During a typed turn, the agent constructs a model input from conversation context, instructions, and an eligible subset of registered tools. Provider adapters translate the request and response into the agent's internal representation. The next model request can incorporate tool results gathered during the current turn.
 
+![Model and tool execution loop](../figures/agent-loop.svg)
+
 ## Tool execution loop
 
 1. Select available tools using registered names, categories, device capabilities, and connected-app state. Compact their model-facing schemas to fit the prompt.
