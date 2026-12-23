@@ -1,10 +1,52 @@
-\section{Evaluation Protocol}
-The study kit defines fixture tasks for scoped file operations, a static browser page, permission and interruption behavior, and companion and local-model checks. Reset the fixture and conversation before each trial. Pin the build, tool inventory, runtime, model and quantization, hardware, and context limits. Separate cold and warm runs, and hold the model fixed when isolating a change in backend placement.
+\section{Privacy Checks for a Deployed Workflow}
+\label{sec:trials}
+\subsection{Where to look for disclosure}
+The local experiment fixed the route. A deployed agent has to choose a tool. A follow-up trial would give Cortex the same request and tagged sheet under two conditions. The first would offer its ordinary file reader. The second would also offer a tool that adds a chosen column on the desktop and returns only the integer. Keeping the model, permissions, and initial state fixed would let us check whether the agent selects the narrower tool when it is available.
 
-Measure first visible text and terminal latency using one client-side clock. Compare task success as $\hat p=k/n$, where $k$ is the number of eligible trials meeting the final-state check and $n$ is the number of eligible trials. Report counts, uncertainty, and per-family performance. Track support coverage and timeouts in their own fields. For the companion, sample frame times and align mouth motion and speech onset using the same recording timebase.
+Table~\ref{tab:privacy} identifies evidence for that trial and related tests. Each row specifies a condition under which the proposed privacy rule is satisfied. Before running a task, the researcher would identify the applicable checks and the exact fields each recipient may receive.
 
-\section{Results and Limitations}
-The current draft describes the implementation and a protocol for collecting results. A completed study should report task-level outcomes, latency distributions, memory peaks, and failure categories for each tested configuration. Differences in tool inventory, provider models, network conditions, and user permissions can confound placement comparisons. The separate edition needs a pinned build and observed compatibility outcomes before making configuration-specific claims.
+\begin{table}[!ht]
+\caption{Proposed checks for the desktop edition}
+\label{tab:privacy}
+\centering\bodytable
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}p{.22\columnwidth}p{.72\columnwidth}@{}}
+\hline
+\textbf{Check} & \textbf{Evidence required to pass}\\\hline
+File access & The tool reads the chosen sheet and no other user document.\\
+Tool result & The runner's reply and the model input contain the total and omit the student IDs and item rows.\\
+Model choice & A marked prompt reaches the chosen local runtime. Any remote fallback requires prior approval.\\
+Retention & Records omit the source rows. After deletion, a fresh session cannot retrieve the marked entry.\\
+Voice & With voice disabled, the outbound trace contains no microphone audio.\\\hline
+\end{tabular*}
+\end{table}
+
+For the local-model test, download a compatible model first and record its identifier, runtime version, and file digest. Use a fresh conversation and a unique synthetic marker in the prompt. Match the request at the local runtime to the answer in Cortex. Then stop the runtime and observe how the assistant handles an unavailable model. A prompt sent to a remote provider before approval would fail the model-choice check even if the answer were correct.
+
+\subsection{How to score a run}
+Let $C_i$ be the nonempty set of checks that apply to run $i$. For an observed check $c$, assign $p_{ic}=1$ if it passes and 0 if it fails. Let $s_i=1$ if the task finishes correctly and 0 otherwise. For a fully observed run, the joint result is
+\begin{equation}
+J_i=s_i\prod_{c\in C_i}p_{ic}.
+\label{eq:joint}
+\end{equation}
+Every factor must be one. A correct file with a prohibited transfer scores zero, as does an unsuccessful task that sends nothing. An unobserved check leaves the joint score unknown.
+
+For a worked example, restrict the rule to the single handoff we observed. Require a correct saved file, an intact input, and no student IDs at the collector. In the refund trial the Rows route gives $J=1\times0=0$. The Total route gives $J=1\times1=1$. Across the two tagged sheets, the respective joint counts are 0 of 2 and 2 of 2. This calculation uses the ID check alone. A live run would also require the applicable checks in Table~\ref{tab:privacy}.
+
+For the planned eleven-task desktop study, let $E$ be the number of eligible runs and $\mathcal{O}$ the set of runs with complete traces. With $N=|\mathcal{O}|$, report
+\begin{equation}
+\text{Coverage}=\frac{N}{E},\qquad
+\text{Joint pass rate}=\frac{\sum_{i\in\mathcal{O}}J_i}{N}.
+\label{eq:coverage}
+\end{equation}
+For example, if four of five eligible runs have complete traces and three of those four pass, coverage is $4/5=80\%$ and the joint rate is $3/4=75\%$. This example illustrates the denominators for a future study. A measure is undefined when its denominator is zero.
+
+\section{Discussion and Limitations}
+The location of the addition matters as much as the location of the model. If the desktop sends full rows to a server that calculates a total, the model may see only the total while the server still receives the identifiers. To keep the identifiers on the computer, the tool must compute the total before replying to the server. For a task that requires individual rows, the user needs to know which fields will go to which recipient.
+
+The three sheets represent one task. An exact match can miss a transformed identifier, and the sum itself can reveal information about an individual when other amounts are known. The local process also retained the rows during calculation. The guard test covers two requests and the animation test covers one phrase on a synthetic clock. The study leaves actual provider traffic, the separate local-model edition, and perceived responsiveness for desktop trials.
+
+\subsection{Reproducibility}
+We reran the tests on Windows with Python 3.13.17, LangChain 0.3.27, and Node.js 26.13.1. The reruns matched all six file records, all four permission decisions, and all three animation records. A separate script recomputes the sums, identifier counts, byte lengths, and first threshold crossings using the recorded weights before rounding. The source archive includes the scripts, synthetic inputs, raw results, and the eleven-task protocol.
 
 \section{Conclusion}
-Cortex combines a model-facing tool loop, device-side execution, and an animated voice interface. The proposed evaluation ties claims about behavior to observable state changes and timing, with separate measurements for inference placement, tool execution, and companion rendering.
+The refund example shows why the point of calculation matters. The next step needed just the four digits 3500. By adding on the desktop first, the program kept the three student identifiers out of that step and saved the same total. A complete evaluation must also verify which action Cortex authorized, which recipient received the result, and what the user could observe after asking it to stop.

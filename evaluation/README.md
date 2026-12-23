@@ -1,12 +1,12 @@
 # Cortex evaluation kit
 
-Use the [protocol](../docs/11-evaluation-protocol.md) to run the [fixture tasks](tasks.md). This directory contains synthetic task inputs and blank templates. Choose an output location outside the source tree for run data.
+Use the protocol in Section VI of the accompanying paper to run the [fixture tasks](tasks.md). This directory contains synthetic task inputs, blank end-to-end templates, and separately recorded component observations. Choose an output location outside the source tree for run data.
 
 ## Setup and capture
 
 1. Copy `fixtures/` to a new disposable folder before each trial. Save a fresh copy of `config.template.json` for each configuration, replacing nulls where values are relevant.
 2. Run the prompt and check its acceptance rule. Capture a row in a copy of `runs.template.csv`. Keep separate tool observations in a copy of `tools.template.csv`, using `run_id` for the join.
-3. Compute medians and nearest-rank p95s using the applicable rows. Report the number of timings behind each statistic. Use `summary.template.csv` for one row per configuration, task family, and cold/warm state. The [math chapter](../docs/10-mathematical-models.md) gives equations and units.
+3. Compute medians and nearest-rank p95s using the applicable rows. Report the number of timings behind each statistic. Use `summary.template.csv` for one row per configuration, task family, and cold/warm state. Section VI defines the privacy and completion measures for the planned trials.
 
 ## Run fields
 

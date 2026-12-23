@@ -1,14 +1,24 @@
-# IEEE conference manuscript starter
+# Cortex IEEE manuscript
 
-[main.tex](main.tex) is a draft in IEEEtran conference format. The [section files](sections/) keep the prose independently editable, and [references.bib](references.bib) supplies numbered references through the IEEEtran bibliography style. The study includes an architecture figure, system equations, and an evaluation protocol.
+The editable report uses the IEEEtran conference class. Open `main.tex` to set the title and author block. The byline is intentionally empty. The four section files contain the manuscript text. Numbered citations are generated from `references.bib`.
 
-With a TeX distribution containing IEEEtran, run from the repository root:
+## Build
 
-```bash
+From the repository root, use the following commands with an IEEEtran-capable TeX installation.
+
+```sh
 cd paper
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-In Overleaf, import the repository files into one project, keep the folder layout, and set `paper/main.tex` as the main document. Follow the target venue's required template and review settings. [IEEE conference templates](https://cai.ieee.org/2025/manuscript-templates-for-conference-proceedings/) · [IEEEtran on CTAN](https://ctan.org/pkg/ieeetran)
+The source ZIP under `output/` places `main.tex`, `sections/`, and the three manuscript figures in an Overleaf-ready layout. Import the ZIP as a new project and compile `main.tex`.
 
-Before submission, insert the actual author list and affiliations, identify the evaluated builds, and replace the results placeholder with measured outcomes. The [writing guide](../docs/12-writing-the-report.md) maps each paper section to the relevant study material.
+## Supporting evidence
+
+The source archive includes synthetic inputs, recorded outputs, and a numerical verifier. From the directory containing `evaluation/`, run the following command with Python to recompute the file totals, identifier counts, handoff sizes, and animation timings and check the permission decisions.
+
+```sh
+python evaluation/verify_results.py
+```
+
+The archive README gives the pinned Cortex revision, dependency versions, and commands for rerunning both probes. The eleven-task full-app protocol in `evaluation/tasks.md` is a proposed follow-up study.

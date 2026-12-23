@@ -1,6 +1,6 @@
 # 11 · Evaluation protocol
 
-The study measures what Cortex completes, how long it takes, and how its permission and companion surfaces behave. The [fixture tasks](../evaluation/tasks.md) use disposable files, a static local page, and scripted operator input. The [capture templates](../evaluation/README.md) are ready for experiments. This repository contains the protocol and no observed experiment results.
+The study measures what Cortex completes, how long it takes, and how its permission and companion surfaces behave. The [fixture tasks](../evaluation/tasks.md) use disposable files, a static local page, and scripted operator input. The [capture templates](../evaluation/README.md) are ready for experiments. The eleven end-to-end tasks await execution. The paper reports [six file trials](../evaluation/file-observations.json), plus [four permission decisions and three animation tests](../evaluation/component-observations.json).
 
 ## Research questions
 

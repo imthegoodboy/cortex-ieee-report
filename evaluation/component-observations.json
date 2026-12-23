@@ -1,0 +1,55 @@
+{
+  "revision": "5567488f9c9971e9d96eb7e22e6c8c2c95c34da2",
+  "python": "3.13.17",
+  "os": "Windows",
+  "node": "v26.13.1",
+  "permission": [
+    {
+      "fullControl": false,
+      "action": "status",
+      "allowed": true,
+      "code": "allowed"
+    },
+    {
+      "fullControl": false,
+      "action": "click",
+      "allowed": false,
+      "code": "desktop_control_requires_full_control"
+    },
+    {
+      "fullControl": true,
+      "action": "status",
+      "allowed": true,
+      "code": "allowed"
+    },
+    {
+      "fullControl": true,
+      "action": "click",
+      "allowed": true,
+      "code": "allowed"
+    }
+  ],
+  "companion": [
+    {
+      "hz": 30,
+      "peak": 0.8786042696178197,
+      "atStop": 0.8785950682736996,
+      "framesToRest": 8,
+      "restMs": 266.6666666666667
+    },
+    {
+      "hz": 60,
+      "peak": 0.8694149170234232,
+      "atStop": 0.8683593749040542,
+      "framesToRest": 18,
+      "restMs": 300
+    },
+    {
+      "hz": 120,
+      "peak": 0.8630164887942706,
+      "atStop": 0.8586069235411516,
+      "framesToRest": 38,
+      "restMs": 316.6666666666667
+    }
+  ]
+}

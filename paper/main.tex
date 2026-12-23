@@ -3,33 +3,29 @@
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{url}
-\graphicspath{{../figures/}{figures/}}
-
-% Support builds from paper/ and hosted editors compiling from the repository root.
+\usepackage[hidelinks,pdfauthor={},pdftitle={Data Minimization and User Control in Cortex, a Desktop AI Agent for Workflow Automation}]{hyperref}
+\graphicspath{{figures/}{../figures/}}
 \IfFileExists{sections/01-introduction.tex}
   {\newcommand{\paperpath}{}}
   {\newcommand{\paperpath}{paper/}}
-
-\title{Cortex: A Tool-Using Desktop AI Assistant with a Realtime VRM Companion}
-% Replace the draft byline with the actual author list and affiliations for submission.
-\author{\IEEEauthorblockN{Cortex Project Study Draft}}
-
+\newcommand{\bodytable}{\small\renewcommand{\arraystretch}{1.16}}
+\title{Data Minimization and User Control in Cortex,\\a Desktop AI Agent for Workflow Automation}
+% The project team will supply the authors and affiliations.
+\author{}
 \begin{document}
 \maketitle
-
 \begin{abstract}
-Cortex is a desktop assistant that combines language-model inference, structured tool execution, and a realtime voice interface with a three-dimensional companion. A shared backend manages agent turns and streams progress to the client. In hosted mode, eligible device actions are delegated to a Tool Runner on the user's computer. The companion independently animates body motion and speech cues. This study draft describes the architecture, specifies an evaluation protocol for task completion and responsiveness, and documents how to assess the separate desktop edition's connection to user-selected local models.
+A desktop AI agent can return the right answer while sharing personal information that the task never required. We investigate this risk in Cortex, a Windows assistant for typed and spoken workflow automation. Our question is whether an agent can save an exact expense total while keeping student identifiers out of the next processing step. We used Cortex's file tools on three synthetic sheets, including one with a refund. A local test program recorded either the complete rows before addition or the total after addition. All six trials saved the correct sum and preserved the source file. On each of the two tagged sheets, the full rows exposed all three identifiers to the collector. The total exposed none. Across the three sheets, computing the sum first reduced the data passed to the collector from 243 to 12 bytes (95.1\%). In separate tests, disabling Full Control blocked a click while permitting a status request, and the companion's mouth reached rest 266.7 to 316.7 ms after a simulated stop. These findings show where to limit data sharing and how to check user control. Measuring what reaches a model provider requires a trace of the deployed workflow.
 \end{abstract}
-
 \begin{IEEEkeywords}
-desktop agents, tool calling, local inference, realtime voice, VRM, software evaluation
+desktop automation, AI agents, data minimization, user control, local inference, privacy
 \end{IEEEkeywords}
 
 \input{\paperpath sections/01-introduction}
 \input{\paperpath sections/02-system}
 \input{\paperpath sections/03-companion-and-local}
 \input{\paperpath sections/04-evaluation}
-
+\IEEEtriggeratref{5}
 \bibliographystyle{IEEEtran}
 \bibliography{\paperpath references}
 \end{document}

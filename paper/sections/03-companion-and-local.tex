@@ -1,14 +1,55 @@
-\section{Realtime Voice and the Companion}
-The shared desktop voice path exchanges PCM audio and events with the Cortex backend, which communicates with OpenAI Realtime \cite{openaiRealtime}. A bridge dispatches eligible voice tool requests. The Misha renderer loads a humanoid avatar and uses manifest-selected motion clips under the VRM animation model \cite{vrma}.
+\section{User Control and Feedback}
+\subsection{When can a proposed action proceed?}
+We tested the permission decision in Fig.~\ref{fig:flow} with Cortex's desktop guard enabled. We submitted a status request and a proposed click at coordinates $(10,20)$ with Full Control off and then on. We recorded each decision once and stopped before dispatch. The test produced no physical click.
 
-Body pose, face expression, and camera state are updated alongside mouth weights. In the analyser path, a normalized level is derived from frequency bytes $x_i$ over $F$ bins:
+\begin{table}[!ht]
+\caption{Desktop permission decisions with the guard enabled}
+\label{tab:guard}
+\centering\bodytable
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}
+\hline
+\textbf{Request} & \textbf{Full Control off} & \textbf{Full Control on}\\\hline
+Read status & Allow & Allow\\
+Click at $(10,20)$ & Block & Allow\\\hline
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:guard} can be read as a rule for the two requests tested. Write $F=1$ when Full Control is on and $F=0$ when it is off. Let $A=1$ mean allow and $A=0$ mean block. For a request $a$, the observed decisions satisfy
 \begin{equation}
-r_t = \sqrt{\frac{1}{F}\sum_{i=1}^{F}\left(x_i/255\right)^2}.
-\label{eq:level}
+A(a,F)=
+\begin{cases}
+1,& a=\text{status},\\
+F,& a=\text{click}.
+\end{cases}
+\label{eq:guard}
 \end{equation}
-Smoothing and frequency bands drive vowel-like mouth shapes. Playback without analyser input can use a synthetic text-guided cue. The chosen playback path affects how audio-to-mouth alignment should be interpreted.
+For example, $A(\text{click},0)=0$ and $A(\text{status},0)=1$. Turning Full Control off blocked the click, while status remained readable. The denial named the required setting. A separate check must establish what information a permitted status query returns and where it goes.
 
-\section{Local-Model Desktop Edition}
-The project owner reports that a separate desktop edition can connect to a model running on the user's computer. A reference connection uses a local runtime and a compatible chat endpoint. A local connector sends the selected model its input and maps streamed output and supported function calls into the application's event format. Ollama, LM Studio, and llama.cpp expose candidate interfaces, with behavior depending on the runtime, model, and chat template \cite{ollamaCompat,lmstudioCompat,llamaCppServer}. The edition's build and supported protocols require direct verification.
+An allowed action also needs an outcome check. If a target window closes between approval and dispatch, a click may fail to produce the requested change. A desktop trial should record both the guard decision and the resulting screen state.
 
-Models with $P$ parameters at an effective weight precision of $b$ bits per parameter use approximately $Pb/8$ bytes for packed weights. Runtime buffers and the key-value cache add to this footprint \cite{kwon2023pagedattention}. Evaluate text, tool calling, image support, and voice independently. The data path for each enabled service determines whether that workload stays on the device.
+\subsection{What does a stop signal tell the user?}
+Misha uses a body animation and five weights that control mouth shapes. A motion clip can drive the avatar's posture \cite{vrma}. The mouth controller can follow audio cues or derive its timing from text. When a user interrupts a reply, the mouth can continue moving briefly.
+
+We used a simulated clock and the phrase \emph{Misha is ready.} At each rate, a fresh controller ran for one second. We then issued stop and counted updates until all five weights reached zero (Table~\ref{tab:mouth}).
+
+\begin{table}[!ht]
+\caption{Simulated mouth motion after a stop signal}
+\label{tab:mouth}
+\centering\bodytable
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}rrrr@{}}
+\hline
+\textbf{Rate} & \textbf{Max.\ weight} & \textbf{Updates} & \textbf{Time to rest}\\
+(Hz) & at stop & to rest & (ms)\\\hline
+30 & 0.879 & 8 & 266.7\\
+60 & 0.868 & 18 & 300.0\\
+120 & 0.859 & 38 & 316.7\\\hline
+\end{tabular*}
+\end{table}
+
+After stop, all five weights decay toward zero at the same rate. The largest starting weight $w_0$ is the last to settle. At $f$ updates per second the controller applies a release gain of $13\,\mathrm{s}^{-1}$, so each update retains a fraction $q=1-13/f$ at the rates tested. It sets the weight to zero as soon as the updated value falls strictly below 0.012. The first such update and its elapsed time in milliseconds are
+\begin{align}
+k_* &= \min\{k\in\{1,2,\ldots\}: w_0 q^k < 0.012\},\label{eq:frames}\\
+t &= 1000\,k_*/f.\label{eq:time}
+\end{align}
+At 60 Hz, the largest weight is 0.0137 after 17 updates. The next multiplication gives 0.0107, below the threshold, so the controller sets it to zero on update 18. Equation~(\ref{eq:time}) gives $1000(18/60)=300$ ms. Higher rates make each update smaller, explaining why a faster clock can take more updates and slightly more simulated time. The test measures controller state. A live trial would also need timestamps for audible silence, the displayed frame, and any pending desktop action.

@@ -2,7 +2,7 @@
 
 Cortex is a desktop AI assistant that accepts typed or spoken requests, streams progress, and can operate tools on the user's machine. Its desktop interface includes Misha, an animated VRM companion. The project owner reports that a separate desktop edition connects to a model running on the user's computer.
 
-Use this repository to study the system and write an IEEE-style paper. The [IEEE manuscript starter](paper/) contains editable LaTeX sections. The [writing guide](docs/12-writing-the-report.md) maps them to the chapters and evidence below.
+Read the [Data Minimization and User Control in Cortex, a Desktop AI Agent for Workflow Automation](output/pdf/Cortex-IEEE-Privacy-and-Automation-Final.pdf) or download the [editable manuscript and study materials](output/Cortex-IEEE-Privacy-and-Automation-Final-Source.zip). The [manuscript directory](paper/) contains the IEEEtran LaTeX source. The [writing guide](docs/12-writing-the-report.md) maps them to the chapters and evidence below.
 
 ![Cortex hosted architecture showing the desktop interface, FastAPI agent, Tool Runner, model provider, persistence, and external services](figures/architecture.svg)
 

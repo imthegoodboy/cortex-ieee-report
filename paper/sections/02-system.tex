@@ -1,19 +1,77 @@
-\section{System Architecture}
-The Electron desktop client hosts chat and companion interfaces. Its React renderer submits turns to FastAPI, which assembles context, calls the configured provider, and returns progress over server-sent events \cite{whatwgSSE}. The agent exposes eligible tool schemas and interprets structured requests from the model.
+\section{How Cortex Handles a Request}
+\subsection{From a request to a desktop action}
+We traced the Windows implementation at Cortex revision 5567488f9c99. This identifier lets another researcher retrieve the same version of the file tools, permission manager, and animation controller. Figure~\ref{fig:architecture} shows the hosted configuration.
+
+The Electron and React interface sends a message to the FastAPI backend, which streams progress to the user. The backend builds a model request from the conversation, relevant earlier information, and descriptions of available tools. The model can answer directly or propose a tool and its arguments. The registry checks those arguments and the permissions granted for the current session before dispatch.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.97\columnwidth]{request-flow.pdf}
+\caption{Control flow for a desktop request. A proposed call must pass argument and permission checks. A denied call returns a reason. An allowed tool can supply data to the next model call along the return arrow.}
+\label{fig:flow}
+\end{figure}
+
+Figure~\ref{fig:flow} follows one proposed action. In hosted mode, the backend can send an allowed operation over a WebSocket to the desktop Tool Runner. The runner executes the operation and sends a result back. A local backend can also execute a handler directly. Both configurations require a decision about the fields to include in the result. By the time the model prepares a reply, any earlier transfer to the backend has already occurred.
+
+\subsection{What a local model changes}
+In the desktop edition described by the project team, a user selects a compatible open-source model, downloads its files, and runs it on the computer. The runtime and available memory determine which models can load. For automation, the selected model must also produce tool requests that Cortex can interpret.
+
+Downloading a model transfers its files to the device. Running it locally allows a prompt to be processed there. A file result, a saved conversation, and a voice recording can each take a different route. For example, the shared Windows voice implementation sends microphone audio to OpenAI Realtime. Section~\ref{sec:trials} describes how to check these routes independently in the local-model edition.
+
+\subsection{The privacy rule for this task}
+The teacher permits the local reader and summation routine to process the sheet. The next step needs only the total in cents. We count any student ID at that step as unnecessary disclosure. The test uses invented labels so that we can trace them without collecting student records. An itemized reimbursement could require more fields.
 
 \begin{figure*}[t]
-  \centering
-  \includegraphics[width=.90\textwidth]{architecture.png}
-  \caption{Hosted Cortex separates the desktop interface, shared backend, and model provider. Eligible device operations pass through the Tool Runner over a sidecar WebSocket.}
-  \label{fig:architecture}
+\centering
+\includegraphics[width=.99\textwidth]{expense-flow.pdf}
+\caption{Two trials with the same refund sheet. The test program records what crosses the handoff in each route. Both output files contain 3500. Adding first removes all three identifiers and saves 92 bytes in this example.}
+\label{fig:handoff}
 \end{figure*}
 
-In the hosted topology (Fig.~\ref{fig:architecture}), a device reports capabilities to the backend and receives eligible tool calls over a bidirectional WebSocket \cite{rfc6455}. A locally running backend can execute eligible handlers in its own process. The model provider determines where inference occurs in either backend mode.
+\section{File Experiment}
+\subsection{How the comparison works}
+We invoked the Cortex file reader and writer in a fresh temporary folder for each trial. A local test program supplied the arithmetic. Its \emph{collector} recorded the exact text passed from one step to the next. The six trials ran without a model or network service.
 
-\subsection{Tool execution and control}
-Let $s_t$ be the available context and $D_t$ the schemas shown to the model. The model proposes $a_t\sim\pi_\theta(\cdot\mid s_t,D_t)$. An allowed tool request produces an observation $o_t$ and a subsequent context
+Each of three sheets took both routes in Fig.~\ref{fig:handoff}. On the \emph{Rows} route, the collector received the reader's full text and the program then added the amounts. On the \emph{Total} route, the program added the amounts first and passed the decimal digits of the sum to the collector. Both routes used the same writer. The reader had access to all fields in either case.
+
+Let $a_{ij}$ be the signed amount in cents in row $j$ of sheet $i$, which has $n_i$ rows. The expected output is
 \begin{equation}
-s_{t+1} = \operatorname{update}(s_t,a_t,o_t).
-\label{eq:loop}
+S_i=\sum_{j=1}^{n_i} a_{ij}.
+\label{eq:sum}
 \end{equation}
-The registry uses the execution schema, trusted permission state, and device prerequisites to decide whether to dispatch. Execution is bounded by timeouts. Model text, interruption, or a run limit can terminate a turn. An attempted cancellation can arrive after an operation has taken effect, so effect verification belongs in the evaluation.
+The original sheet gives $1250+750+3000=5000$. Adding a student ID to each row leaves the sum at 5000. Replacing the middle charge with a refund gives $1250-750+3000=3500$. We reopened each output and compared the saved integer with $S_i$. We also compared the input's SHA-256 digest before and after the operation to check that the source stayed intact.
+
+\begin{table}[!ht]
+\caption{Saved totals and data received by the collector}
+\label{tab:file}
+\centering\bodytable
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrr@{}}
+\hline
+\textbf{Sheet} & \textbf{Route} & \textbf{Cents saved} & \textbf{IDs seen} & \textbf{Bytes}\\\hline
+Original & Rows & 5000 & 0 & 52\\
+Original & Total & 5000 & 0 & 4\\
+With IDs & Rows & 5000 & 3 & 95\\
+With IDs & Total & 5000 & 0 & 4\\
+Refund with IDs & Rows & 3500 & 3 & 96\\
+Refund with IDs & Total & 3500 & 0 & 4\\\hline
+\end{tabular*}
+\end{table}
+
+\subsection{What the file results mean}
+Table~\ref{tab:file} reports the amount read back from each saved file. All six results matched (\ref{eq:sum}) and all six input digests were preserved. The last two columns describe the intermediate data. The refund pair illustrates why both checks matter. Both output files contained 3500. Only the Rows route gave the collector the student IDs.
+
+For route $r$, let $m_{ir}$ count distinct IDs from sheet $i$ found verbatim in the collector's text, and let $d_i$ count distinct IDs in that sheet. The fraction of available IDs delivered is
+\begin{equation}
+D_r=\frac{\sum_i m_{ir}}{\sum_i d_i}.
+\label{eq:exposure}
+\end{equation}
+An ID counts once per sheet. The original has none and the other sheets reuse the same three IDs. The Rows route delivered $D_{\rm rows}=6/6=1$, while the Total route delivered $D_{\rm total}=0/6=0$. These are six opportunities to expose three labels. The original sheet checks that the counter stays at zero when there are no labels.
+
+Let $b_{ir}$ be the UTF-8 byte length of the collected text. Summing the bytes over all three sheets gives the relative reduction
+\begin{equation}
+R=1-\frac{\sum_i b_{i,\rm total}}{\sum_i b_{i,\rm rows}}
+ =1-\frac{4+4+4}{52+95+96}\approx 95.1\%.
+\label{eq:bytes}
+\end{equation}
+The four digits of 3500 use four bytes. The full refund sheet uses 96, including its header, separators, and line breaks. Across all sheets the saving was $243-12=231$ bytes. The minus sign accounts for the one-byte difference between the two tagged sheets. A short message could still contain an ID. Equation~(\ref{eq:exposure}) checks the content directly, while (\ref{eq:bytes}) measures the size of the handoff.

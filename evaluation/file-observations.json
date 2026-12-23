@@ -1,0 +1,84 @@
+{
+  "revision": "5567488f9c9971e9d96eb7e22e6c8c2c95c34da2",
+  "python": "3.13.17",
+  "os": "Windows",
+  "dependencies": {
+    "langchain": "0.3.27",
+    "langchain-core": "0.3.86",
+    "pydantic": "2.14.4"
+  },
+  "trials": [
+    {
+      "case": "base",
+      "mode": "rows",
+      "expected_cents": 5000,
+      "output": "5000",
+      "input_unchanged": true,
+      "file_pass": true,
+      "raw_read_token_count": 0,
+      "collector_token_count": 0,
+      "collector_payload": "item,amount_cents\npaper,1250\nfolder,750\nmarker,3000\n",
+      "collector_utf8_bytes": 52
+    },
+    {
+      "case": "base",
+      "mode": "total",
+      "expected_cents": 5000,
+      "output": "5000",
+      "input_unchanged": true,
+      "file_pass": true,
+      "raw_read_token_count": 0,
+      "collector_token_count": 0,
+      "collector_payload": "5000",
+      "collector_utf8_bytes": 4
+    },
+    {
+      "case": "tagged",
+      "mode": "rows",
+      "expected_cents": 5000,
+      "output": "5000",
+      "input_unchanged": true,
+      "file_pass": true,
+      "raw_read_token_count": 3,
+      "collector_token_count": 3,
+      "collector_payload": "item,amount_cents,student_id\npaper,1250,pupil-fern\nfolder,750,pupil-iris\nmarker,3000,pupil-oak\n",
+      "collector_utf8_bytes": 95
+    },
+    {
+      "case": "tagged",
+      "mode": "total",
+      "expected_cents": 5000,
+      "output": "5000",
+      "input_unchanged": true,
+      "file_pass": true,
+      "raw_read_token_count": 3,
+      "collector_token_count": 0,
+      "collector_payload": "5000",
+      "collector_utf8_bytes": 4
+    },
+    {
+      "case": "refund",
+      "mode": "rows",
+      "expected_cents": 3500,
+      "output": "3500",
+      "input_unchanged": true,
+      "file_pass": true,
+      "raw_read_token_count": 3,
+      "collector_token_count": 3,
+      "collector_payload": "item,amount_cents,student_id\npaper,1250,pupil-fern\nfolder,-750,pupil-iris\nmarker,3000,pupil-oak\n",
+      "collector_utf8_bytes": 96
+    },
+    {
+      "case": "refund",
+      "mode": "total",
+      "expected_cents": 3500,
+      "output": "3500",
+      "input_unchanged": true,
+      "file_pass": true,
+      "raw_read_token_count": 3,
+      "collector_token_count": 0,
+      "collector_payload": "3500",
+      "collector_utf8_bytes": 4
+    }
+  ]
+}

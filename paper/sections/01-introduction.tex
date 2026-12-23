@@ -1,7 +1,24 @@
 \section{Introduction}
-Desktop work can require combining in-app observations, local files, and connected services. A text response alone cannot establish whether a requested action changed the application state. Cortex integrates model-generated tool requests with validated device actions and streams the execution state to the person who requested the task.
+A teacher asks a desktop assistant to total three purchases and save the amount in a text file. The expense sheet contains a student identifier beside each purchase. The teacher can check the answer by opening the saved file. How can the teacher check whether the assistant also passed the students' identifiers to another service?
 
-This report describes the boundary between agent orchestration and device execution, how voice and the avatar convey interaction state, and how to evaluate different deployment configurations using observable task outcomes. The shared implementation was examined at the revision recorded in the accompanying study repository.
+In Cortex, a Windows user can type a request or speak to Misha, an animated companion. A language model can propose an action, a desktop tool can carry it out, and the tool's response can become part of the next model request. In a hosted configuration, a file can stay on the computer while its contents travel to a server. A user who selects a local model also needs to know which components can read and retain those contents.
+
+For a task that requires only a total, where should the addition happen? Adding the rows on the device lets the next step work with one integer. Passing the rows first lets the recipient inspect every field. We compare these routes with the same inputs and verify the saved files independently. A refund changes the expected sum, so a program that always writes the original answer fails the check.
+
+Two related questions concern user control. Can a desktop action proceed when the user disables Full Control? When a user interrupts speech, how soon does the animation controller reach rest? We test each question at the component that makes the decision or produces the feedback. Together the three tests show what evidence a full desktop trial would need.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[trim=12bp 29bp 12bp 46bp,clip,width=.95\textwidth]{architecture.png}
+\caption{Hosted Cortex architecture. The desktop interface and Tool Runner are on the left. The backend manages the conversation and can pass the runner's result to a model provider. The return path determines which components can see file contents.}
+\label{fig:architecture}
+\end{figure*}
 
 \section{Related Work}
-ReAct studies the use of model reasoning and actions in an iterative loop \cite{yao2023react}. Cortex similarly feeds action observations into later model calls and uses structured tool requests and runtime permission decisions. WebArena and OSWorld provide reproducible environments and execution-based evaluation for web and computer tasks \cite{zhou2024webarena,xie2024osworld}. The proposed Cortex protocol adopts explicit initial conditions and final-state checks for its own fixture tasks.
+\subsection{Why the recipient matters}
+Hippocratic Databases tied access to the purpose for which information was collected \cite{agrawal2002}. Differential privacy studies what a statistical release can reveal about an individual's contribution \cite{dwork2006}. Federated averaging distributes model training across devices \cite{mcmahan2017}. Our problem arises during execution. The user needs an exact answer from one file and can specify which fields a later step needs. Work on privacy in multi-agent systems poses a related question about the information participants exchange to coordinate their actions \cite{kossek}.
+
+In ReAct, an observation from one action informs a later model decision \cite{yao2023react}. That observation can contain more information than the final answer. AgentDAM examines unnecessary disclosure during web tasks \cite{agentdam}. Wang \emph{et al.} evaluate transfers in the context of an agent's task \cite{privacyaction}, and AgentLeak examines exposure through internal channels \cite{agentleak}. Our experiment observes an intermediate result directly. A second check measures whether reducing that result changes what the user receives.
+
+\subsection{Where to enforce a decision}
+POMA coordinates specialized agents on an AI PC and includes a policy verifier \cite{poma}. Marko and Hitka examine how users can approve, edit, or reject a personal assistant's proposed action \cite{personal}. He \emph{et al.} discuss the security risks of giving agents access to tools \cite{security}. PrivAgentFlow applies privacy policies at individual workflow steps \cite{privagentflow}. These studies motivate two checks in Cortex. The first asks whether a tool may run. The second asks which fields may reach its next recipient. We verify the resulting file directly, following OSWorld's emphasis on observable task outcomes \cite{xie2024osworld}.
